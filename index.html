@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>PONG-X</title>
+	<style>
+		body { margin: 0; overflow: hidden; }
+	</style>
+</head>
+<body>
+	<script>
+		let type, bouge, rapid, scor, boulb, vitesse, perdu;
+		let i = 0;
+		let j = 0;
+
+		function crea() {
+			type = 3;
+			bouge = 0;
+			rapid = 5;
+			scor = 0;
+			boulb = 0;
+			vitesse = 100;
+			perdu = 0;
+
+			imagevite('fondd', 'titre2.png', 100, 100, 500, 300);
+			texte("jouer", "JOUER !", 380, 300, "white", 1);
+
+			fon = new Boite('fond', 'fond.gif', 0, 0, 700, 500, 0, 0);
+			ph = new Boite('padhumain', 'pad.png', 20, (fon.yt / 2) - 25, 15, 50, 1, -5, '+', '-');
+			pia = new Boite('padIA', 'pad.png', 670, 0, 15, 50, 1, -5, '+', '-');
+			b = new Boite('balleuu', 'cercle.png', 0, 0, 10, 10, 1, 3, '+', '+');
+			set();
+		}
+
+		function set() {
+			if (type !== 0) {
+				if (bouge === 1) {
+					if (rapid < 19 && boulb >= 10) {
+						rapid += 0.2;
+						boulb = 0;
+					}
+
+					texte("scoring", "SCORE : " + b.score + " - VIES : " + type, 500, 100, "black", 0);
+					suivre(b, pia, 300, 10);
+					bouger(fon, b);
+					coll(pia, b, rapid);
+					coll(ph, b, rapid);
+				} else if (bouge === 0) {
+					texte("scoring", "CLIQUER POUR CONTINUER", 500, 100, "black", 0);
+					suivre(b, pia, 300, 10);
+					modifier(b, 37, ph.yp + (ph.yt / 2) - (b.yt / 2));
+					b.yd = 0;
+					b.ys = '+';
+					b.xd = rapid;
+					b.xs = '+';
+					coll(pia, b, rapid);
+					coll(ph, b, rapid);
+					boulb = 0;
+				} else if (bouge === 2) {
+					texte("scoring", "PAUSE - CLIQUER POUR CONTINUER", 500, 100, "black", 0);
+				}
+			} else if (type === 0) {
+				if (perdu < 200) {
+					texte("scoring", "PERDU !", 500, 100, "red", 0);
+					perdu++;
+				} else {
+					document.location.href = "game.html";
+				}
+			} else if (type === 100) {
+				texte("score", "GAGNÉ !");
+			}
+			setTimeout(set, 100 / vitesse);
+		}
+
+		function restart() {
+			if (type !== 3) {
+				vireid("fondd");
+				vireid("jouer");
+				vireid("scor");
+				bouge = 0;
+				type = 3;
+				rapid = 5;
+				b.score = 0;
+				boulb = 0;
+			}
+		}
+
+		function pause() {
+			bouge = (bouge !== 1) ? 1 : 2;
+			vireid("fondd");
+			vireid("jouer");
+			vireid("scor");
+		}
+
+		function boulbi() {
+			boulb++;
+		}
+
+		function vireid(id) {
+			let elem = document.getElementById(id);
+			if (elem) {
+				elem.remove();
+			}
+		}
+
+		function rand(nb) {
+			return Math.floor(Math.random() * nb) + 1;
+		}
+
+		function bouger(o, c) {
+			let a = 0;
+			let int = c.xd;
+
+			if (c.xp <= o.xp) {
+				a = 1;
+				c.xs = "+";
+				c.xd = Math.abs(c.xd);
+				c.ys = (c.ys === '+') ? '+' : '-';
+				type += (c.ys === '+') ? -1 : 1;
+				bouge = 0;
+			} else if (c.xp >= o.xt - c.xt + o.xp) {
+				a = 1;
+				c.xs = "-";
+				c.xd = -Math.abs(c.xd);
+				c.ys = (c.ys === '+') ? '+' : '-';
+				type += (c.ys === '+') ? 1 : -1;
+				bouge = 0;
+			}
+
+			if (c.yp <= o.yp) {
+				a = 1;
+				c.ys = "+";
+				c.xd = (c.xs === '+') ? pos(c.xd) : neg(c.xd);
+				c.yd = Math.abs(c.yd);
+			} else if (c.yp >= (o.yt - c.yt) + o.yp) {
+				a = 1;
+				c.ys = "-";
+				c.xd = (c.xs === '+') ? pos(c.xd) : neg(c.xd);
+				c.yd = -Math.abs(c.yd);
+			}
+
+			if (a > 0) {
+				a += 1;
+				vitesse = 800;
+				if (a > 60) {
+					vitesse = 20;
+					a = 0;
+				}
+			}
+			c.xp += c.xd;
+			c.yp += c.yd;
+			modifier(c, c.xp, c.yp);
+		}
+
+		function coll(o, c, rapi) {
+			const n2 = rand(rapi - 2);
+			const n1 = rapi - n2;
+
+			if ((c.xp >= o.xp) && (c.xp <= o.xp + o.xt) && (c.yp >= o.yp) && (c.yp <= o.yp + o.yt)) {
+				o.score += 1;
+				c.score += 1;
+				if (c.ys === '+') {
+					c.xd = n1;
+					c.yd = n2;
+					c.xs = '+';
+					c.ys = '+';
+					o.xd = -n1;
+					o.yd = -n2;
+					o.xs = '-';
+					o.ys = '-';
+				} else {
+					c.xd = n1;
+					c.yd = -n2;
+					c.xs = '+';
+					c.ys = '-';
+					o.xd = n1;
+					o.yd = n2;
+					o.xs = '+';
+					o.ys = '+';
+				}
+			} else if ((c.xp + c.xt >= o.xp) && (c.xp + c.xt <= o.xp + o.xt) && (c.yp >= o.yp) && (c.yp <= o.yp + o.yt)) {
+				o.score += 1;
+				c.score += 1;
+				if (c.ys === '+') {
+					c.xd = -n1;
+					c.yd = n2;
+					c.xs = '-';
+					c.ys = '+';
+					o.xd = n1;
+					o.yd = -n2;
+					o.xs = '+';
+					o.ys = '-';
+				} else {
+					c.xd = -n1;
+					c.yd = -n2;
+					c.xs = '-';
+					c.ys = '-';
+					o.xd = -n1;
+					o.yd = n2;
+					o.xs = '-';
+					o.ys = '+';
+				}
+			} else if ((c.xp + c.xt >= o.xp) && (c.xp + c.xt <= o.xp + o.xt) && (c.yp + c.yt >= o.yp) && (c.yp + c.yt <= o.yp + o.yt)) {
+				o.score += 1;
+				c.score += 1;
+				if (c.ys === '+') {
+					c.xd = -n1;
+					c.yd = n2;
+					c.xs = '-';
+					c.ys = '+';
+					o.xd = -n1;
+					o.yd = -n2;
+					o.xs = '-';
+					o.ys = '-';
+				} else {
+					c.xd = -n1;
+					c.yd = -n2;
+					c.xs = '-';
+					c.ys = '-';
+					o.xd = n1;
+					o.yd = n2;
+					o.xs = '+';
+					o.ys = '+';
+				}
+			} else if ((c.xp >= o.xp) && (c.xp <= o.xp + o.xt) && (c.yp + c.yt >= o.yp) && (c.yp + c.yt <= o.yp + o.yt)) {
+				o.score += 1;
+				c.score += 1;
+				if (c.ys === '+') {
+					c.xd = -n1;
+					c.yd = n2;
+					c.xs = '-';
+					c.ys = '+';
+					o.xd = -n1;
+					o.yd = -n2;
+					o.xs = '-';
+					o.ys = '-';
+				} else {
+					c.xd = -n1;
+					c.yd = -n2;
+					c.xs = '-';
+					c.ys = '-';
+					o.xd = -n1;
+					o.yd = n2;
+					o.xs = '-';
+					o.ys = '+';
+				}
+			}
+		}
+
+		function pos(nb) {
+			return Math.abs(nb);
+		}
+
+		function neg(nb) {
+			return -Math.abs(nb);
+		}
+
+		function imagevite(id, img, xpos, ypos, xtaille, ytaille) {
+			vireid(id);
+			let o = document.getElementById('base');
+			let b = document.createElement('img');
+			b.setAttribute('id', id);
+			b.setAttribute('src', img);
+			b.style.position = 'absolute';
+			o.appendChild(b);
+			let u = document.getElementById(id);
+			u.setAttribute('height', ytaille);
+			u.setAttribute('width', xtaille);
+			u.style.top = ypos;
+			u.style.left = xpos;
+		}
+
+		class Boite {
+			constructor(id, img, xpos, ypos, xtaille, ytaille, xdirection, ydirection, xsigne, ysigne) {
+				this.xp = xpos;
+				this.yp = ypos;
+				this.xt = xtaille;
+				this.yt = ytaille;
+				this.xd = xdirection;
+				this.yd = ydirection;
+				this.xs = xsigne;
+				this.ys = ysigne;
+				this.id = id;
+				this.score = 0;
+				let o = document.getElementById('massue');
+				let b = document.createElement('img');
+				b.setAttribute('id', id);
+				b.setAttribute('src', img);
+				b.style.position = 'absolute';
+				o.appendChild(b);
+				this.u = document.getElementById(id);
+				this.u.setAttribute('height', ytaille);
+				this.u.setAttribute('width', xtaille);
+				modifier(this, xpos, ypos);
+			}
+		}
+
+		function modifier(u, x, y) {
+			let t = document.getElementById(u.id);
+			t.style.top = y;
+			u.yp = y;
+			t.style.left = x;
+			u.xp = x;
+		}
+
+		function texte(id, mots, x, y, couleur, lien) {
+			let m = document.getElementById('base');
+			let cont = document.getElementById(id);
+			if (cont) {
+				cont.remove();
+			}
+			let txt = document.createElement('div');
+			txt.setAttribute('id', id);
+			if (lien === 1) {
+				txt.setAttribute('href', "#");
+			}
+			txt.style.position = 'absolute';
+			txt.style.top = x;
+			txt.style.left = y;
+			txt.style.color = couleur;
+			let int = document.createTextNode(mots);
+			txt.appendChild(int);
+			m.appendChild(txt);
+		}
+
+		function pad(a, b) {
+			if (bouge !== 2) {
+				let Yee = window.event.y;
+				let phu = document.getElementById(b.id);
+				if (Yee > (a.yt - b.yt)) {
+					b.yp = a.yt - b.yt - 2;
+				} else {
+					b.yp = Yee - (b.yt / 2);
+				}
+				phu.style.top = b.yp;
+			}
+		}
+
+		function suivre(a, b, vitesse, ref) {
+			if (bouge !== 2) {
+				if (a.yp - 2 > b.yp + Math.ceil(b.yt / 2) - (a.yt / 2)) {
+					i++;
+					if (i < ref) {
+						b.yp += vitesse / 200;
+					}
+					if (i >= ref) {
+						b.yp += vitesse / 100;
+					}
+				} else if (a.yp + 2 <= b.yp + Math.ceil(b.yt / 2) - (a.yt / 2)) {
+					j++;
+					if (j < ref) {
+						b.yp -= vitesse / 200;
+					}
+					if (j >= ref) {
+						b.yp -= vitesse / 100;
+					}
+				} else {
+					i = 0;
+					j = 0;
+				}
+				let phu = document.getElementById(b.id);
+				phu.style.top = b.yp;
+			}
+		}
+
+		window.onload = function() {
+			crea();
+		};
+
+		window.onclick = function() {
+			pause();
+		};
+	</script>
+	<div id='base'></div>
+	<div id='cont'></div>
+	<div id='massue'></div>
+</body>
+</html>
